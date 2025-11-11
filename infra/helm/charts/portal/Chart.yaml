@@ -1,0 +1,7 @@
+apiVersion: v2
+name: idp-portal
+description: IDP Portal - Simple GitOps Deployment Portal
+type: application
+version: 1.0.0
+appVersion: "1.0.0"
+

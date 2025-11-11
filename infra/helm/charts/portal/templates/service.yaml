@@ -1,0 +1,37 @@
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "idp-portal.fullname" . }}-portal
+  labels:
+    app: portal
+    {{- include "idp-portal.labels" . | nindent 4 }}
+spec:
+  type: {{ .Values.portal.service.type }}
+  ports:
+    - port: {{ .Values.portal.service.port }}
+      targetPort: 3000
+      protocol: TCP
+      name: http
+  selector:
+    app: portal
+    {{- include "idp-portal.selectorLabels" . | nindent 4 }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "idp-portal.fullname" . }}-controller
+  labels:
+    app: deployment-controller
+    {{- include "idp-portal.labels" . | nindent 4 }}
+spec:
+  type: {{ .Values.deploymentController.service.type }}
+  ports:
+    - port: {{ .Values.deploymentController.service.port }}
+      targetPort: 3001
+      protocol: TCP
+      name: http
+  selector:
+    app: deployment-controller
+    {{- include "idp-portal.selectorLabels" . | nindent 4 }}
+

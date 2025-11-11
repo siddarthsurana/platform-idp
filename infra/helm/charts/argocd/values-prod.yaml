@@ -1,0 +1,44 @@
+argo-cd:
+  global:
+    domain: argocd.example.com
+
+  # High availability for production
+  controller:
+    replicas: 2
+    resources:
+      requests:
+        cpu: 500m
+        memory: 1Gi
+      limits:
+        cpu: 2
+        memory: 4Gi
+
+  server:
+    replicas: 2
+    resources:
+      requests:
+        cpu: 250m
+        memory: 256Mi
+      limits:
+        cpu: 1
+        memory: 1Gi
+
+  repoServer:
+    replicas: 2
+    resources:
+      requests:
+        cpu: 250m
+        memory: 256Mi
+      limits:
+        cpu: 1
+        memory: 1Gi
+
+  redis:
+    enabled: true
+    ha:
+      enabled: true
+
+  # Enable HA for ApplicationSet
+  applicationSet:
+    replicas: 2
+

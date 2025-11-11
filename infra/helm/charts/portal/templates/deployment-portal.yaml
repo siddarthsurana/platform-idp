@@ -1,0 +1,52 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "idp-portal.fullname" . }}-portal
+  labels:
+    app: portal
+    {{- include "idp-portal.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.portal.replicaCount }}
+  selector:
+    matchLabels:
+      app: portal
+      {{- include "idp-portal.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        app: portal
+        {{- include "idp-portal.selectorLabels" . | nindent 8 }}
+    spec:
+      containers:
+      - name: portal
+        image: "{{ .Values.portal.image.repository }}:{{ .Values.portal.image.tag }}"
+        imagePullPolicy: {{ .Values.portal.image.pullPolicy }}
+        ports:
+        - name: http
+          containerPort: 3000
+          protocol: TCP
+        env:
+        {{- range .Values.portal.env }}
+        - name: {{ .name }}
+          {{- if .value }}
+          value: {{ .value | quote }}
+          {{- else if .valueFrom }}
+          valueFrom:
+            {{- toYaml .valueFrom | nindent 12 }}
+          {{- end }}
+        {{- end }}
+        livenessProbe:
+          httpGet:
+            path: /
+            port: http
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /
+            port: http
+          initialDelaySeconds: 10
+          periodSeconds: 5
+        resources:
+          {{- toYaml .Values.portal.resources | nindent 10 }}
+

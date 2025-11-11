@@ -1,0 +1,51 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "idp-portal.fullname" . }}-controller
+  labels:
+    app: deployment-controller
+    {{- include "idp-portal.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.deploymentController.replicaCount }}
+  selector:
+    matchLabels:
+      app: deployment-controller
+      {{- include "idp-portal.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        app: deployment-controller
+        {{- include "idp-portal.selectorLabels" . | nindent 8 }}
+    spec:
+      containers:
+      - name: controller
+        image: "{{ .Values.deploymentController.image.repository }}:{{ .Values.deploymentController.image.tag }}"
+        imagePullPolicy: {{ .Values.deploymentController.image.pullPolicy }}
+        ports:
+        - name: http
+          containerPort: 3001
+          protocol: TCP
+        env:
+        {{- range .Values.deploymentController.env }}
+        - name: {{ .name }}
+          {{- if .value }}
+          value: {{ .value | quote }}
+          {{- else if .valueFrom }}
+          valueFrom:
+            {{- toYaml .valueFrom | nindent 12 }}
+          {{- end }}
+        {{- end }}
+        volumeMounts:
+        - name: data
+          mountPath: /data
+        resources:
+          {{- toYaml .Values.deploymentController.resources | nindent 10 }}
+      volumes:
+      - name: data
+        {{- if .Values.deploymentController.persistence.enabled }}
+        persistentVolumeClaim:
+          claimName: {{ include "idp-portal.fullname" . }}-data
+        {{- else }}
+        emptyDir: {}
+        {{- end }}
+

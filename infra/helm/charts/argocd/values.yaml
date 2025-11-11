@@ -1,0 +1,85 @@
+argo-cd:
+  # Global settings
+  global:
+    domain: argocd.example.com
+
+  # Server configuration
+  server:
+    ingress:
+      enabled: true
+      ingressClassName: nginx
+      annotations:
+        cert-manager.io/cluster-issuer: letsencrypt-prod
+        nginx.ingress.kubernetes.io/ssl-passthrough: "true"
+        nginx.ingress.kubernetes.io/backend-protocol: "HTTPS"
+      hosts:
+        - argocd.example.com
+      tls:
+        - secretName: argocd-tls
+          hosts:
+            - argocd.example.com
+    
+    # Enable metrics
+    metrics:
+      enabled: true
+      serviceMonitor:
+        enabled: true
+
+  # Controller configuration
+  controller:
+    metrics:
+      enabled: true
+      serviceMonitor:
+        enabled: true
+
+  # Repo server configuration
+  repoServer:
+    metrics:
+      enabled: true
+      serviceMonitor:
+        enabled: true
+
+  # ApplicationSet controller
+  applicationSet:
+    enabled: true
+
+  # Notifications controller
+  notifications:
+    enabled: true
+
+  # Dex (SSO) - disabled by default
+  dex:
+    enabled: false
+
+  # Redis
+  redis:
+    enabled: true
+
+  # Configs
+  configs:
+    # Admin password (change this!)
+    secret:
+      createSecret: true
+      argocdServerAdminPassword: "$2a$10$rRyBsGSHK6.uc8fntPwVIuLVHgsAhAX7TcdrqW/XGfA48KMpvGkMy"  # bcrypt hash of "admin"
+    
+    # Repository credentials
+    repositories:
+      private-repo:
+        url: https://github.com/your-org/gitops-repo
+        type: git
+        name: gitops-repo
+    
+    # RBAC policy
+    rbac:
+      policy.default: role:readonly
+      policy.csv: |
+        p, role:org-admin, applications, *, */*, allow
+        p, role:org-admin, clusters, get, *, allow
+        p, role:org-admin, repositories, *, *, allow
+        g, admins, role:org-admin
+
+  # Install CRDs
+  crds:
+    install: true
+    keep: false
+

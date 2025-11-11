@@ -1,0 +1,94 @@
+# Portal UI
+portal:
+  replicaCount: 2
+  image:
+    repository: your-registry/idp-portal
+    tag: latest
+    pullPolicy: IfNotPresent
+  
+  service:
+    type: ClusterIP
+    port: 3000
+  
+  ingress:
+    enabled: true
+    className: nginx
+    annotations:
+      cert-manager.io/cluster-issuer: letsencrypt-prod
+    hosts:
+      - host: portal.example.com
+        paths:
+          - path: /
+            pathType: Prefix
+    tls:
+      - secretName: portal-tls
+        hosts:
+          - portal.example.com
+  
+  env:
+    - name: API_URL
+      value: "http://deployment-controller:3001"
+  
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+# Deployment Controller
+deploymentController:
+  replicaCount: 2
+  image:
+    repository: your-registry/deployment-controller
+    tag: latest
+    pullPolicy: IfNotPresent
+  
+  service:
+    type: ClusterIP
+    port: 3001
+  
+  env:
+    - name: GITOPS_REPO_URL
+      value: "https://github.com/your-org/gitops-repo"
+    - name: GITOPS_REPO_BRANCH
+      value: "main"
+    - name: GIT_TOKEN
+      valueFrom:
+        secretKeyRef:
+          name: git-credentials
+          key: token
+    - name: GIT_USER_NAME
+      value: "IDP Bot"
+    - name: GIT_USER_EMAIL
+      value: "idp-bot@example.com"
+    - name: ARGOCD_URL
+      value: "https://argocd.example.com"
+    - name: ARGOCD_NAMESPACE
+      value: "argocd"
+    - name: CLUSTER_DOMAIN
+      value: "example.com"
+    - name: INGRESS_CLASS
+      value: "nginx"
+    - name: DATA_DIR
+      value: "/data"
+  
+  persistence:
+    enabled: true
+    size: 10Gi
+    storageClass: standard
+  
+  resources:
+    requests:
+      cpu: 250m
+      memory: 512Mi
+    limits:
+      cpu: 1
+      memory: 2Gi
+
+# Git credentials secret (create manually or via external-secrets)
+gitCredentials:
+  create: false
+  token: ""
+
